@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -26,13 +27,13 @@ export default function RemoveMemberButton({ userId, name }) {
 
       if (!response.ok) {
         const result = await response.json();
-        alert(result.error);
+        toast.error(result.error);
         return;
       }
 
       router.refresh();
     } catch {
-      alert("Network error. Please try again.");
+      toast.error("Network error. Please try again.");
     } finally {
       setLoading(false);
     }

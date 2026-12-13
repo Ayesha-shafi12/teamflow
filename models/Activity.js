@@ -2,8 +2,12 @@ import mongoose from "mongoose";
 
 export const ACTIVITY_TYPES = [
   "project_created",
+  "project_updated",
+  "project_deleted",
   "task_created",
   "task_moved",
+  "task_updated",
+  "task_deleted",
   "member_added",
   "member_removed",
 ];

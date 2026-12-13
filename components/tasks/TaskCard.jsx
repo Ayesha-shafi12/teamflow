@@ -1,14 +1,16 @@
 "use client";
+import { toast } from "sonner";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, MoreHorizontal } from "lucide-react";
+import { Calendar, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { TASK_STATUSES, TASK_PRIORITIES } from "@/lib/task-options";
@@ -22,7 +24,11 @@ function formatDueDate(date) {
   });
 }
 
-export default function TaskCard({ task }) {
+function stopPropagation(event) {
+  event.stopPropagation();
+}
+
+export default function TaskCard({ task, onEdit, onDelete }) {
   const router = useRouter();
   const [updating, setUpdating] = useState(false);
   const priority = TASK_PRIORITIES.find((item) => item.value === task.priority);
@@ -38,13 +44,13 @@ export default function TaskCard({ task }) {
       });
 
       if (!response.ok) {
-        alert("Could not move the task. Please try again.");
+        toast.error("Could not move the task. Please try again.");
         return;
       }
 
       router.refresh();
     } catch {
-      alert("Network error. Please try again.");
+      toast.error("Network error. Please try again.");
     } finally {
       setUpdating(false);
     }
@@ -59,28 +65,57 @@ export default function TaskCard({ task }) {
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium">{task.title}</p>
 
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               aria-label="Task options"
+              onKeyDown={stopPropagation}
               className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <MoreHorizontal className="size-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+
+          <DropdownMenuContent
+            align="end"
+            onPointerDown={stopPropagation}
+            onKeyDown={stopPropagation}
+          >
+            {onEdit && (
+              <>
+                <DropdownMenuItem onSelect={() => onEdit(task)}>
+                  <Pencil className="size-4" />
+                  Edit task
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+
             <DropdownMenuLabel>Move to</DropdownMenuLabel>
             {TASK_STATUSES.filter((status) => status.value !== task.status).map(
               (status) => (
                 <DropdownMenuItem
                   key={status.value}
-                  onClick={() => moveTo(status.value)}
+                  onSelect={() => moveTo(status.value)}
                 >
                   <span className={`size-2 rounded-full ${status.dot}`} />
                   {status.label}
                 </DropdownMenuItem>
               ),
+            )}
+
+            {onDelete && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => onDelete(task)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="size-4" />
+                  Delete task
+                </DropdownMenuItem>
+              </>
             )}
           </DropdownMenuContent>
         </DropdownMenu>

@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -29,14 +30,14 @@ export default function WorkspaceSwitcher({ workspaces, currentId }) {
       });
 
       if (!response.ok) {
-        alert("Could not switch workspace. Please try again.");
+        toast.error("Could not switch workspace. Please try again.");
         return;
       }
 
       router.push("/dashboard");
       router.refresh();
     } catch {
-      alert("Network error. Please try again.");
+      toast.error("Network error. Please try again.");
     } finally {
       setSwitching(false);
     }

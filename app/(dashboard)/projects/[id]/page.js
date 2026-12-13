@@ -7,6 +7,7 @@ import { getProjectInWorkspace } from "@/lib/projects";
 import Task from "@/models/Task";
 import KanbanBoard from "@/components/tasks/KanbanBoard";
 import NewTaskDialog from "@/components/tasks/NewTaskDialog";
+import ProjectActions from "@/components/projects/ProjectActions";
 
 export const metadata = {
   title: "Project | TeamFlow",
@@ -27,6 +28,10 @@ export default async function ProjectPage({ params }) {
     notFound();
   }
 
+  const canDelete =
+    workspace.owner.toString() === session.userId ||
+    project.createdBy.toString() === session.userId;
+
   await workspace.populate("members.user", "name");
 
   const members = workspace.members
@@ -44,6 +49,7 @@ export default async function ProjectPage({ params }) {
   const plainTasks = tasks.map((task) => ({
     id: task._id.toString(),
     title: task.title,
+    description: task.description ?? "",
     status: task.status,
     priority: task.priority,
     dueDate: task.dueDate ? task.dueDate.toISOString() : null,
@@ -74,11 +80,22 @@ export default async function ProjectPage({ params }) {
               </p>
             )}
           </div>
-          <NewTaskDialog projectId={id} members={members} />
+
+          <div className="flex items-center gap-2">
+            <NewTaskDialog projectId={id} members={members} />
+            <ProjectActions
+              project={{
+                id,
+                name: project.name,
+                description: project.description ?? "",
+              }}
+              canDelete={canDelete}
+            />
+          </div>
         </div>
       </div>
 
-      <KanbanBoard tasks={plainTasks} />
+      <KanbanBoard tasks={plainTasks} members={members} />
     </div>
   );
 }

@@ -5,6 +5,8 @@ import {
   ArrowRightLeft,
   FolderPlus,
   ListPlus,
+  Pencil,
+  Trash2,
   UserMinus,
   UserPlus,
 } from "lucide-react";
@@ -24,6 +26,8 @@ const ICONS = {
   project_created: { icon: FolderPlus, style: "bg-blue-100 text-blue-600" },
   task_created: { icon: ListPlus, style: "bg-indigo-100 text-indigo-600" },
   task_moved: { icon: ArrowRightLeft, style: "bg-amber-100 text-amber-600" },
+  task_updated: { icon: Pencil, style: "bg-slate-100 text-slate-600" },
+  task_deleted: { icon: Trash2, style: "bg-red-100 text-red-600" },
   member_added: { icon: UserPlus, style: "bg-emerald-100 text-emerald-600" },
   member_removed: { icon: UserMinus, style: "bg-red-100 text-red-600" },
 };
@@ -55,6 +59,20 @@ function describe(activity) {
           moved <strong>{details.taskTitle}</strong> from{" "}
           {statusLabel(details.fromStatus)} to{" "}
           <strong>{statusLabel(details.toStatus)}</strong>
+        </>
+      );
+    case "task_updated":
+      return (
+        <>
+          updated task <strong>{details.taskTitle}</strong> in{" "}
+          {details.projectName}
+        </>
+      );
+    case "task_deleted":
+      return (
+        <>
+          deleted task <strong>{details.taskTitle}</strong> from{" "}
+          {details.projectName}
         </>
       );
     case "member_added":
